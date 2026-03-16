@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBM Study – {{ current }} / {{ total }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- METU ImageLab Banner -->
+  <nav class="site-nav">
+    <img src="{{ url_for('static', filename='metu.png') }}" alt="METU Logo" class="nav-logo">
+    <div class="nav-brand">
+      <span class="nav-brand-top">Middle East Technical University</span>
+      <span class="nav-brand-name">METU ImageLab</span>
+    </div>
+    <div class="nav-spacer"></div>
+  </nav>
+
+  <!-- Progress bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" data-width="{{ progress_pct }}"></div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="study-header compact">
+      <div class="progress-label">
+        <span class="badge">{{ current }} / {{ total }}</span>
+        <span class="dataset-tag">{{ pair.dataset }}</span>
+      </div>
+      <h2>Which explanation better justifies the prediction?</h2>
+    </header>
+
+    <!-- Ground truth -->
+    <div class="gt-row">
+      <span class="gt-label">Ground-truth class:</span>
+      <span class="gt-value">{{ pair.gt_class }}</span>
+    </div>
+
+    <form action="{{ url_for('submit') }}" method="post">
+      <div class="comparison-grid">
+
+        <!-- ── Image column ── -->
+        <div class="image-col card">
+          <h3 class="col-header">Input Image</h3>
+          {% if img_url %}
+            <img src="{{ img_url }}" alt="Input image" class="eval-image">
+          {% else %}
+            <div class="image-placeholder">
+              <span class="placeholder-icon">🖼️</span>
+              <p class="placeholder-text">{{ pair.img_path }}</p>
+              <p class="placeholder-note">(Image file not found in image_root)</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- ── CBM A column ── -->
+        <div class="cbm-col card cbm-a-card" id="cbm-a-panel">
+          <div class="cbm-header cbm-a-header">
+            <h3>CBM A</h3>
+            <div class="pred-line">
+              <span class="pred-label">Predicted class:</span>
+              <span class="pred-badge {% if pair.cbm1_pred_class == pair.gt_class %}correct{% else %}incorrect{% endif %}">
+                {{ pair.cbm1_pred_class }}
+                {% if pair.cbm1_pred_class == pair.gt_class %}✓{% else %}✗{% endif %}
+              </span>
+            </div>
+          </div>
+
+          <div class="concept-list">
+            {% for concept, weight in cbm1_concepts %}
+            <div class="concept-item">
+              <div class="concept-name-row">
+                <span class="concept-rank">{{ loop.index }}</span>
+                <span class="concept-name">{{ concept }}</span>
+                <span class="concept-weight">{{ "%.3f" | format(weight) }}</span>
+              </div>
+              <div class="concept-bar-bg">
+                <div class="concept-bar cbm-a-bar" data-width="{{ (weight * 100)|int }}"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="cbm-choice-label">
+            <input type="radio" name="preference" value="CBM1" required>
+            <span class="choice-btn cbm-a-btn">Prefer CBM A</span>
+          </label>
+        </div>
+
+        <!-- ── CBM B column ── -->
+        <div class="cbm-col card cbm-b-card" id="cbm-b-panel">
+          <div class="cbm-header cbm-b-header">
+            <h3>CBM B</h3>
+            <div class="pred-line">
+              <span class="pred-label">Predicted class:</span>
+              <span class="pred-badge {% if pair.cbm2_pred_class == pair.gt_class %}correct{% else %}incorrect{% endif %}">
+                {{ pair.cbm2_pred_class }}
+                {% if pair.cbm2_pred_class == pair.gt_class %}✓{% else %}✗{% endif %}
+              </span>
+            </div>
+          </div>
+
+          <div class="concept-list">
+            {% for concept, weight in cbm2_concepts %}
+            <div class="concept-item">
+              <div class="concept-name-row">
+                <span class="concept-rank">{{ loop.index }}</span>
+                <span class="concept-name">{{ concept }}</span>
+                <span class="concept-weight">{{ "%.3f" | format(weight) }}</span>
+              </div>
+              <div class="concept-bar-bg">
+                <div class="concept-bar cbm-b-bar" data-width="{{ (weight * 100)|int }}"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="cbm-choice-label">
+            <input type="radio" name="preference" value="CBM2">
+            <span class="choice-btn cbm-b-btn">Prefer CBM B</span>
+          </label>
+        </div>
+
+      </div><!-- /comparison-grid -->
+
+      <!-- Tie option + comment -->
+      <div class="form-footer card">
+        <label class="tie-label">
+          <input type="radio" name="preference" value="tie">
+          <span>Both are equally good / I cannot decide</span>
+        </label>
+
+        <div class="comment-section">
+          <label for="comment">Optional comment (why did you choose this?)</label>
+          <textarea id="comment" name="comment" rows="2"
+                    placeholder="e.g. 'CBM A's concepts are more visually specific to the class…'"></textarea>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-primary">
+            Submit &amp; Continue →
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Apply data-width values as inline widths (avoids CSS lint false-positives on Jinja2 expressions)
+    document.querySelectorAll('[data-width]').forEach(el => {
+      el.style.width = el.dataset.width + '%';
+    });
+
+    // Highlight selected CBM column
+    document.querySelectorAll('input[name="preference"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.querySelector('.cbm-a-card')?.classList.remove('selected');
+        document.querySelector('.cbm-b-card')?.classList.remove('selected');
+        if (radio.value === 'CBM1') document.querySelector('.cbm-a-card').classList.add('selected');
+        if (radio.value === 'CBM2') document.querySelector('.cbm-b-card').classList.add('selected');
+      });
+    });
+  </script>
+</body>
+</html>

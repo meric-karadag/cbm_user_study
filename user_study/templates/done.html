@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBM Study – Complete!</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- METU ImageLab Banner -->
+  <nav class="site-nav">
+    <img src="{{ url_for('static', filename='metu.png') }}" alt="METU Logo" class="nav-logo">
+    <div class="nav-brand">
+      <span class="nav-brand-top">Middle East Technical University</span>
+      <span class="nav-brand-name">METU ImageLab</span>
+    </div>
+    <div class="nav-spacer"></div>
+  </nav>
+
+  <div class="container narrow">
+    <header class="study-header">
+      <div class="logo-line">
+        <span class="badge success-badge">✓ Complete</span>
+      </div>
+      <h1>Thank You!</h1>
+      <p class="subtitle">Your responses have been recorded and will help advance CBM research.</p>
+    </header>
+
+    <section class="card">
+      <h2>Your Results Summary</h2>
+      {% if total > 0 %}
+        <div class="summary-grid">
+          <div class="summary-tile">
+            <div class="tile-value">{{ total }}</div>
+            <div class="tile-label">Evaluations</div>
+          </div>
+          <div class="summary-tile cbm-a-tile">
+            <div class="tile-value">{{ counts.get('CBM1', 0) }}</div>
+            <div class="tile-label">Preferred CBM A</div>
+          </div>
+          <div class="summary-tile cbm-b-tile">
+            <div class="tile-value">{{ counts.get('CBM2', 0) }}</div>
+            <div class="tile-label">Preferred CBM B</div>
+          </div>
+          <div class="summary-tile tie-tile">
+            <div class="tile-value">{{ counts.get('tie', 0) }}</div>
+            <div class="tile-label">Tie / Undecided</div>
+          </div>
+        </div>
+      {% else %}
+        <p>No evaluations were recorded.</p>
+      {% endif %}
+    </section>
+
+    <div class="cta-row">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">← Start over</a>
+    </div>
+  </div>
+</body>
+</html>

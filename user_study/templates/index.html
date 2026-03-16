@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CBM Explanation Evaluation Study</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+  <!-- METU ImageLab Banner -->
+  <nav class="site-nav">
+    <img src="{{ url_for('static', filename='metu.png') }}" alt="METU Logo" class="nav-logo">
+    <div class="nav-brand">
+      <span class="nav-brand-top">Middle East Technical University</span>
+      <span class="nav-brand-name">METU ImageLab</span>
+    </div>
+    <div class="nav-spacer"></div>
+  </nav>
+
+    <div class="container narrow">
+      <header class="study-header">
+        <div class="logo-line">
+        </div>
+        <h1>Concept Bottleneck Model<br />Explanation Evaluation Study</h1>
+        <p class="subtitle">
+          Help us understand which AI explanations are more meaningful to
+          humans.
+        </p>
+      </header>
+
+      <section class="card instructions-card">
+        <h2>What is this study about?</h2>
+        <p>
+          <strong>Concept Bottleneck Models (CBMs)</strong> classify images by
+          first identifying a set of human-interpretable
+          <em>concepts</em> (e.g., "has wings", "sandy ground") and then using
+          these concepts—weighted by their importance—to predict a class label.
+        </p>
+        <p>
+          In this study you will see the <strong>same image</strong> classified
+          by <strong>two different CBM systems</strong>. Your task is to judge
+          which model's explanation better justifies its prediction.
+        </p>
+      </section>
+
+      <section class="card instructions-card">
+        <h2>What to look for</h2>
+        <ul class="criteria-list">
+          <li>
+            <span class="criterion-icon"></span>
+            <div>
+              <strong>Concept Relevance</strong><br />
+              Are the highlighted concepts actually visible in the image and
+              meaningful for the predicted class?
+            </div>
+          </li>
+          <li>
+            <span class="criterion-icon"></span>
+            <div>
+              <strong>Concept Importance</strong><br />
+              Do the weights reflect which concepts should matter most for this
+              prediction?
+            </div>
+          </li>
+          <li>
+            <span class="criterion-icon"></span>
+            <div>
+              <strong>Coherence</strong><br />
+              Do the concepts together form a clear, non-redundant rationale?
+            </div>
+          </li>
+          <li>
+            <span class="criterion-icon"></span>
+            <div>
+              <strong>Prediction Support</strong><br />
+              Does the explanation adequately justify why the model chose that
+              class?
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card instructions-card">
+        <h2>Instructions</h2>
+        <ol>
+          <li>View the image and the two explanations (CBM A and CBM B).</li>
+          <li>
+            Select which explanation you find more informative and faithful.
+          </li>
+          <li>Optionally, add a comment to explain your choice.</li>
+          <li>Click <strong>Submit</strong> to proceed to the next pair.</li>
+        </ol>
+        <p>
+          There are <strong>{{ total }} image(s)</strong> to evaluate. This
+          should take approximately
+          <strong>{{ (total * 30) // 60 + 1 }} minutes</strong>.
+        </p>
+      </section>
+
+      <div class="cta-row">
+        <a href="{{ url_for('study') }}" class="btn btn-primary btn-large">
+          Start Evaluation →
+        </a>
+      </div>
+    </div>
+  </body>
+</html>
